@@ -1,0 +1,18 @@
+# Arquivos de áudio baixados
+*.mp3
+*.m4a
+*.webm
+*.opus
+*.wav
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Sistema
+.DS_Store
+Thumbs.db
