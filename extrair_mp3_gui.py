@@ -11,9 +11,9 @@ import threading
 import customtkinter as ctk
 from tkinter import messagebox
 
-# Tentativa de suporte a drag-and-drop (opcional)
+# Drag-and-drop (opcional)
 try:
-    from tkinterdnd2 import DND_TEXT, DND_FILES, TkinterDnD
+    from tkinterdnd2 import DND_TEXT, TkinterDnD
     HAS_DND = True
 except ImportError:
     HAS_DND = False
@@ -38,8 +38,7 @@ def garantir_pasta_destino():
 
 def limpar_url(texto: str) -> str:
     """Extrai URL limpa de texto colado ou arrastado."""
-    texto = texto.strip().strip('"').strip("'")
-    # Se vier de arquivo .url ou texto com várias linhas
+    texto = (texto or "").strip().strip('"').strip("'")
     for linha in texto.splitlines():
         linha = linha.strip()
         if linha.startswith("http://") or linha.startswith("https://"):
@@ -51,7 +50,17 @@ def limpar_url(texto: str) -> str:
     return texto
 
 
-class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
+# Classe base correta: sempre CTk, com DnD se disponível
+if HAS_DND:
+    class CTk(ctk.CTk, TkinterDnD.DnDWrapper):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.TkdndVersion = TkinterDnD._require(self)
+else:
+    CTk = ctk.CTk
+
+
+class App(CTk):
     def __init__(self):
         super().__init__()
 
@@ -60,7 +69,7 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
         self.minsize(480, 380)
         self.configure(fg_color="#0d0d0d")
 
-        # Tenta efeito de transparência / acrylic no Windows
+        # Transparência leve da janela
         try:
             self.attributes("-alpha", 0.97)
         except Exception:
@@ -73,7 +82,6 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
             self._ativar_drag_drop()
 
     def _construir_ui(self):
-        # Frame principal com bordas suaves
         self.main = ctk.CTkFrame(
             self,
             fg_color="#141414",
@@ -83,24 +91,21 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
         )
         self.main.pack(fill="both", expand=True, padx=14, pady=14)
 
-        # Título
-        titulo = ctk.CTkLabel(
+        ctk.CTkLabel(
             self.main,
             text="Extrator MP3",
             font=ctk.CTkFont(family="Segoe UI", size=22, weight="bold"),
             text_color="#e8e8e8",
-        )
-        titulo.pack(pady=(22, 2))
+        ).pack(pady=(22, 2))
 
-        sub = ctk.CTkLabel(
+        ctk.CTkLabel(
             self.main,
             text="320 kbps  ·  YouTube e outros sites",
             font=ctk.CTkFont(family="Segoe UI", size=12),
             text_color="#6a6a6a",
-        )
-        sub.pack(pady=(0, 18))
+        ).pack(pady=(0, 18))
 
-        # Zona de drop / campo de URL
+        # Zona de drop
         self.drop_frame = ctk.CTkFrame(
             self.main,
             fg_color="#1a1a1a",
@@ -120,7 +125,7 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
         )
         self.lbl_drop.pack(expand=True)
 
-        # Entry da URL
+        # Campo de URL
         self.entry_url = ctk.CTkEntry(
             self.main,
             placeholder_text="https://www.youtube.com/watch?v=...",
@@ -136,7 +141,7 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
         self.entry_url.pack(fill="x", padx=24, pady=(4, 14))
         self.entry_url.bind("<Return>", lambda e: self.iniciar_download())
 
-        # Pasta de destino (somente leitura)
+        # Pasta de destino
         dest_frame = ctk.CTkFrame(self.main, fg_color="transparent")
         dest_frame.pack(fill="x", padx=24, pady=(0, 16))
 
@@ -154,7 +159,7 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
             text_color="#4a9eff",
         ).pack(anchor="w", pady=(2, 0))
 
-        # Botão principal
+        # Botão
         self.btn = ctk.CTkButton(
             self.main,
             text="Extrair MP3",
@@ -176,7 +181,6 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
         )
         self.lbl_status.pack(pady=(0, 8))
 
-        # Barra de progresso indeterminada
         self.progress = ctk.CTkProgressBar(
             self.main,
             height=6,
@@ -188,21 +192,21 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
         self.progress.set(0)
 
     def _ativar_drag_drop(self):
-        """Ativa arrastar e soltar URL na janela e no frame."""
         try:
             self.drop_target_register(DND_TEXT)
             self.dnd_bind("<<Drop>>", self._on_drop)
 
-            self.drop_frame.drop_target_register(DND_TEXT)
-            self.drop_frame.dnd_bind("<<Drop>>", self._on_drop)
-
-            self.entry_url.drop_target_register(DND_TEXT)
-            self.entry_url.dnd_bind("<<Drop>>", self._on_drop)
+            # Também no frame de drop (widget interno)
+            try:
+                self.drop_frame.drop_target_register(DND_TEXT)
+                self.drop_frame.dnd_bind("<<Drop>>", self._on_drop)
+            except Exception:
+                pass
         except Exception:
             pass
 
     def _on_drop(self, event):
-        data = event.data
+        data = getattr(event, "data", "") or ""
         if isinstance(data, str):
             url = limpar_url(data)
             self.entry_url.delete(0, "end")
@@ -265,7 +269,8 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
 
             self.after(0, lambda: self._sucesso(titulo))
         except Exception as e:
-            self.after(0, lambda: self._erro(str(e)))
+            erro_msg = str(e)
+            self.after(0, lambda: self._erro(erro_msg))
 
     def _sucesso(self, titulo: str):
         self.baixando = False
@@ -290,7 +295,6 @@ class App(ctk.CTk if not HAS_DND else TkinterDnD.Tk):
 
 
 def main():
-    # Garante pasta destino (cria se não existir)
     try:
         garantir_pasta_destino()
     except Exception:
@@ -298,7 +302,6 @@ def main():
 
     app = App()
 
-    # Centraliza a janela
     app.update_idletasks()
     w, h = 520, 420
     x = (app.winfo_screenwidth() // 2) - (w // 2)
