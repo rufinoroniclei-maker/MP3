@@ -1,34 +1,33 @@
 @echo off
 chcp 65001 >nul
 echo ========================================
-echo  Gerando extrair_mp3.exe para Windows
+echo  Gerando ExtratorMP3.exe (GUI Dark)
 echo ========================================
 echo.
 
 python -m pip install --upgrade pip
-python -m pip install yt-dlp pyinstaller
+python -m pip install yt-dlp customtkinter tkinterdnd2 pyinstaller
 
 echo.
-echo Gerando o executavel (pode demorar um pouco)...
+echo Gerando o executavel...
 echo.
 
-pyinstaller --noconfirm --onefile --console --name "extrair_mp3" ^
+pyinstaller --noconfirm --onefile --windowed --name "ExtratorMP3" ^
     --hidden-import yt_dlp ^
+    --hidden-import customtkinter ^
+    --hidden-import tkinterdnd2 ^
     --collect-all yt_dlp ^
-    extrair_mp3.py
+    --collect-all customtkinter ^
+    --collect-all tkinterdnd2 ^
+    extrair_mp3_gui.py
 
-if exist "dist\extrair_mp3.exe" (
+if exist "dist\ExtratorMP3.exe" (
     echo.
     echo ========================================
-    echo  SUCESSO!
-    echo  Arquivo gerado: dist\extrair_mp3.exe
+    echo  SUCESSO! dist\ExtratorMP3.exe
     echo ========================================
-    echo.
-    echo IMPORTANTE: Voce ainda precisa do FFmpeg instalado no Windows.
-    echo Veja o README.md para instrucoes.
 ) else (
-    echo.
-    echo ERRO: Nao foi possivel gerar o .exe
+    echo ERRO ao gerar o .exe
 )
 
 pause

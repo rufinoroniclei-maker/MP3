@@ -1,91 +1,38 @@
-# Extrator de MP3 320kbps
+# Extrator MP3 320kbps — Interface Gráfica
 
-Programa simples para extrair áudio de páginas da web (YouTube, SoundCloud, Vimeo, etc.) e converter para **MP3 320 kbps**.
+Programa com interface **dark mode** para extrair áudio de YouTube e outros sites em **MP3 320 kbps**.
 
-Funciona no **Windows 11**, Linux e macOS.
-
----
-
-## Opção 1 — Baixar o .exe pronto (Windows 11)
-
-1. Vá em **Actions** → clique no último workflow **Build Windows EXE** → **Artifacts**
-2. Baixe o arquivo `extrair_mp3-windows`
-3. Extraia o `extrair_mp3.exe`
-
-**Importante:** o FFmpeg ainda é necessário (veja abaixo).
+- Arraste a URL para a janela ou cole no campo
+- Pasta de destino fixa: `E:\Musga\Musicas do youtube`
+- Windows 11
 
 ---
 
-## Opção 2 — Gerar o .exe no seu PC
+## Baixar o .exe
 
-1. Instale o [Python 3.12+](https://www.python.org/downloads/) (marque a opção **Add Python to PATH**)
-2. Baixe este repositório
-3. Dê dois cliques em `build_windows.bat`
-4. O arquivo `extrair_mp3.exe` será criado na pasta `dist\`
-
----
-
-## Opção 3 — Rodar com Python (qualquer sistema)
-
-```bash
-pip install yt-dlp
-python extrair_mp3.py "https://www.youtube.com/watch?v=EXEMPLO"
-```
+1. Vá em **Actions** → **Build Windows EXE** → último run
+2. Em **Artifacts** baixe `ExtratorMP3-windows`
+3. Extraia o `ExtratorMP3.exe`
 
 ---
 
-## Instalar o FFmpeg no Windows 11 (obrigatório)
-
-O programa precisa do FFmpeg para gerar o MP3.
-
-### Forma mais fácil (recomendado):
-
-Abra o **PowerShell** ou **Terminal** e digite:
+## FFmpeg (obrigatório)
 
 ```powershell
 winget install "FFmpeg (Essentials Build)"
 ```
 
-Depois feche e abra o terminal novamente.
+---
 
-### Forma manual:
+## Uso
 
-1. Baixe: https://www.gyan.dev/ffmpeg/builds/ → `ffmpeg-release-essentials.zip`
-2. Extraia em `C:\ffmpeg`
-3. Adicione `C:\ffmpeg\bin` ao PATH do Windows:
-   - Pesquisar “variáveis de ambiente” → Variáveis de Ambiente
-   - Em “Variáveis do sistema” selecione `Path` → Editar → Novo
-   - Cole: `C:\ffmpeg\bin`
-   - OK em tudo e reinicie o terminal
+1. Abra o `ExtratorMP3.exe`
+2. Arraste a URL do vídeo para a área cinza **ou** cole no campo
+3. Clique em **Extrair MP3**
+4. O arquivo será salvo em `E:\Musga\Musicas do youtube`
 
 ---
 
-## Como usar o programa
+## Gerar no seu PC
 
-1. Coloque o `extrair_mp3.exe` em qualquer pasta
-2. Dê dois cliques nele **ou** arraste uma URL / use pelo terminal:
-
-```cmd
-extrair_mp3.exe "https://www.youtube.com/watch?v=EXEMPLO"
-```
-
-3. O arquivo `.mp3` será salvo na **mesma pasta** do executável
-
----
-
-## Observações
-
-- Qualidade fixa em **320 kbps**
-- Suporta centenas de sites (YouTube, SoundCloud, Vimeo, TikTok, etc.)
-- Respeite os direitos autorais dos conteúdos
-
----
-
-## Estrutura do repositório
-
-| Arquivo | Descrição |
-|---------|-----------|
-| `extrair_mp3.py` | Código fonte |
-| `build_windows.bat` | Gera o .exe no seu PC |
-| `.github/workflows/build-windows.yml` | Gera o .exe automaticamente no GitHub |
-| `requirements.txt` | Dependências Python |
+Execute `build_windows.bat` (precisa de Python instalado).
